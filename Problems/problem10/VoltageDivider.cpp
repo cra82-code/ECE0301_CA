@@ -59,7 +59,7 @@ double VoltageDivider::get_source_voltage() const
 
 double VoltageDivider::get_resistor_voltage(int idx) const
 {
-    if (idx < 1 || idx > get_num_resistors())
+    if (idx < 1 || idx >= get_num_resistors())
     {
         throw std::out_of_range("index out of range");
     }
@@ -69,7 +69,7 @@ double VoltageDivider::get_resistor_voltage(int idx) const
 
 double VoltageDivider::get_resistance(int idx) const
 {
-    if (idx < 0 || idx > get_num_resistors())
+    if (idx < 0 || idx >= get_num_resistors())
     {
         throw std::out_of_range("index out of range");
     }
@@ -90,35 +90,35 @@ double VoltageDivider::get_loop_current() const
 
 void VoltageDivider::set_source_voltage(double v)
 {
-    double total_Resistance = 0;
     set_component_value(0, v);
-    set_node_voltage(1, v);
-    for (int i = 0; i < get_num_resistors(); i++)
-    {
-        total_Resistance += get_component_value(i + 1);
-    }
-    for (int i = 0; i < get_num_resistors() - 1; i++)
-    {
-        double node_voltage = v * (get_component_value(i + 2) / total_Resistance);
-        set_node_voltage(i + 2, node_voltage);
-    }
+    update_node_voltage();
 }
 
 void VoltageDivider::set_resistance(int idx, double r)
 {
     double total_Resistance = 0;
-    if (idx < 1 || idx > get_num_resistors() + 1)
+    if (idx < 0 || idx >= get_num_resistors())
     {
         throw std::out_of_range("index out of range");
     }
-    set_component_value(idx, r);
-    for (int i = 0; i < get_num_resistors(); i++)
+    set_component_value(idx + 1, r);
+    update_node_voltage();
+}
+
+void VoltageDivider::update_node_voltage()
+{
+    double voltage = get_component_value(0);
+    double total = 0.0;
+    for (int i = 1; i <= get_num_resistors(); i++)
+        total += get_component_value(i);
+
+    set_node_voltage(0, 0);
+    set_node_voltage(1, voltage);
+
+    double node_voltage = voltage;
+    for (int i = 2; i <= get_num_resistors(); i++)
     {
-        total_Resistance += get_component_value(i + 1);
-    }
-    for (int i = 0; i < get_num_resistors() - 1; i++)
-    {
-        double node_voltage = get_source_voltage() * (get_component_value(i + 2) / total_Resistance);
-        set_node_voltage(i + 2, node_voltage);
+        node_voltage -= voltage * get_component_value(i - 1) / total;
+        set_node_voltage(i, node_voltage);
     }
 }

@@ -10,6 +10,7 @@ class VoltageDivider : public Network
 private:
   // TODO: little to no here, only add private ones when necessary
   int num_resistors;
+  void update_node_voltage();
 
 public:
   using Network::Network;
