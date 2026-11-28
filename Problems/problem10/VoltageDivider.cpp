@@ -1,6 +1,6 @@
 #include "VoltageDivider.hpp"
 
-VoltageDivider::VoltageDivider(double voltage_Source, double resistanceVal[], int numResistors) : Network(3, 3)
+VoltageDivider::VoltageDivider(double voltage_Source, double resistanceVal[], int numResistors) : Network(numResistors + 1, numResistors + 1)
 {
     if (numResistors < 1)
     {
@@ -9,25 +9,40 @@ VoltageDivider::VoltageDivider(double voltage_Source, double resistanceVal[], in
     else
     {
         VoltageSource *vs = new VoltageSource();
-        Resistor *rs1 = new Resistor();
-        Resistor *rs2 = new Resistor();
-        set_component(2, rs2);
-        set_component(1, rs1);
         set_component(0, vs);
-
         connect_component_terminal_a(0, 0);
         connect_component_terminal_b(0, 1);
-        connect_component_terminal_a(1, 2);
-        connect_component_terminal_b(1, 1);
-        connect_component_terminal_a(2, 0);
-        connect_component_terminal_b(2, 2);
         set_component_value(0, voltage_Source);
-        set_component_value(2, resistanceVal[1]);
-        set_component_value(1, resistanceVal[0]);
+        for (int i = 0; i < numResistors; i++)
+        {
+            Resistor *rs = new Resistor();
+            set_component(i + 1, rs);
+            if (i < numResistors - 1)
+            {
+                connect_component_terminal_b(i + 1, i + 1);
+                connect_component_terminal_a(i + 1, i + 2);
+                set_component_value(i + 1, resistanceVal[i]);
+            }
+            else
+            {
+                connect_component_terminal_b(i + 1, i + 1);
+                connect_component_terminal_a(i + 1, 0);
+                set_component_value(i + 1, resistanceVal[i]);
+            }
+        }
         set_node_voltage(0, 0);
         set_node_voltage(1, voltage_Source);
-        double node_voltage = voltage_Source * (resistanceVal[1] / (resistanceVal[1] + resistanceVal[0]));
-        set_node_voltage(2, node_voltage);
+        double total_Resistance = 0;
+        for (int i = 0; i < numResistors; i++)
+        {
+            total_Resistance += resistanceVal[i];
+        }
+        // set nodes
+        for (int i = 0; i < numResistors - 1; i++)
+        {
+            double node_voltage = voltage_Source * (resistanceVal[i + 1] / total_Resistance);
+            set_node_voltage(i + 2, node_voltage);
+        }
         num_resistors = numResistors;
     }
 }
@@ -69,19 +84,35 @@ double VoltageDivider::get_loop_current() const
 
 void VoltageDivider::set_source_voltage(double v)
 {
-    set_component_value(2, v);
+    double total_Resistance = 0;
+    set_component_value(0, v);
     set_node_voltage(1, v);
-    double node_voltage = v * (get_component_value(2) / (get_component_value(1) + get_component_value(2)));
-    set_node_voltage(2, node_voltage);
+    for (int i = 0; i < get_num_resistors(); i++)
+    {
+        total_Resistance += get_component_value(i + 1);
+    }
+    for (int i = 0; i < get_num_resistors() - 1; i++)
+    {
+        double node_voltage = v * (get_component_value(i + 2) / total_Resistance);
+        set_node_voltage(i + 2, node_voltage);
+    }
 }
 
 void VoltageDivider::set_resistance(int idx, double r)
 {
+    double total_Resistance = 0;
     if (idx < 1 || idx > get_num_resistors() + 1)
     {
         throw std::out_of_range("index out of range");
     }
     set_component_value(idx, r);
-    double node_voltage = get_component_value(0) * (get_component_value(2) / (get_component_value(1) + get_component_value(2)));
-    set_node_voltage(2, node_voltage);
+    for (int i = 0; i < get_num_resistors(); i++)
+    {
+        total_Resistance += get_component_value(i + 1);
+    }
+    for (int i = 0; i < get_num_resistors() - 1; i++)
+    {
+        double node_voltage = get_source_voltage() * (get_component_value(i + 2) / total_Resistance);
+        set_node_voltage(i + 2, node_voltage);
+    }
 }

@@ -215,7 +215,6 @@ TEST_CASE("Network: Test VoltageDivider", "[network]")
   REQUIRE(div.get_node_voltage(1) == voltage);
   REQUIRE(div.get_node_voltage(2) - (voltage * 4 / 6) <= threshold);
   REQUIRE_THROWS_AS(div.get_node_voltage(3), std::logic_error);
-
   REQUIRE(div.get_num_nodes() == 3);
   REQUIRE(div.get_resistance(1) == 200);
   REQUIRE(div.get_resistance(2) == 400);
