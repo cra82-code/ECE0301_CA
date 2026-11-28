@@ -30,20 +30,8 @@ VoltageDivider::VoltageDivider(double voltage_Source, double resistanceVal[], in
                 set_component_value(i + 1, resistanceVal[i]);
             }
         }
-        set_node_voltage(0, 0);
-        set_node_voltage(1, voltage_Source);
-        double total_Resistance = 0;
-        for (int i = 0; i < numResistors; i++)
-        {
-            total_Resistance += resistanceVal[i];
-        }
-        // set nodes
-        for (int i = 0; i < numResistors - 1; i++)
-        {
-            double node_voltage = voltage_Source * (resistanceVal[i + 1] / total_Resistance);
-            set_node_voltage(i + 2, node_voltage);
-        }
         num_resistors = numResistors;
+        update_node_voltage();
     }
 }
 
@@ -59,7 +47,7 @@ double VoltageDivider::get_source_voltage() const
 
 double VoltageDivider::get_resistor_voltage(int idx) const
 {
-    if (idx < 1 || idx >= get_num_resistors())
+    if (idx < 0 || idx >= get_num_resistors())
     {
         throw std::out_of_range("index out of range");
     }
@@ -96,7 +84,6 @@ void VoltageDivider::set_source_voltage(double v)
 
 void VoltageDivider::set_resistance(int idx, double r)
 {
-    double total_Resistance = 0;
     if (idx < 0 || idx >= get_num_resistors())
     {
         throw std::out_of_range("index out of range");
