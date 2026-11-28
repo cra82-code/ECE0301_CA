@@ -59,27 +59,33 @@ double VoltageDivider::get_source_voltage() const
 
 double VoltageDivider::get_resistor_voltage(int idx) const
 {
-    if (idx < 1 || idx > get_num_resistors() + 1)
+    if (idx < 1 || idx > get_num_resistors())
     {
         throw std::out_of_range("index out of range");
     }
 
-    return get_component_voltage(idx);
+    return get_component_voltage(idx + 1);
 }
 
 double VoltageDivider::get_resistance(int idx) const
 {
-    if (idx < 1 || idx > get_num_resistors() + 1)
+    if (idx < 0 || idx > get_num_resistors())
     {
         throw std::out_of_range("index out of range");
     }
 
-    return get_component_value(idx);
+    return get_component_value(idx + 1);
 }
 
 double VoltageDivider::get_loop_current() const
 {
-    return get_component_value(0) / (get_component_value(1) + get_component_value(2));
+    double Total_Resistance = 0.0;
+    for (int i = 0; i < get_num_resistors(); i++)
+    {
+        Total_Resistance += get_component_value(i + 1);
+    }
+
+    return get_component_value(0) / (Total_Resistance);
 }
 
 void VoltageDivider::set_source_voltage(double v)
