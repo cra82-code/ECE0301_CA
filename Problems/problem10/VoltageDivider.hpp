@@ -9,8 +9,10 @@ class VoltageDivider : public Network
 {
 private:
   // TODO: little to no here, only add private ones when necessary
+  int num_resistors;
 
 public:
+  using Network::Network;
   VoltageDivider(double v, double res[], int num_res);
   int get_num_resistors() const;
   virtual double get_source_voltage() const;

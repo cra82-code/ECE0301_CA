@@ -199,15 +199,29 @@ TEST_CASE("Network: Test overriding and dynamic binding", "[network]")
 
 // Uncomment these partial test cases when you are ready to test the dividers.
 
-// TEST_CASE("Network: Test VoltageDivider", "[network]")
-// {
-//   double voltage = 5.0;
-//   const int num = 2;
-//   double res[num] = {200, 400};
-//   VoltageDivider div(voltage, res, num);
+TEST_CASE("Network: Test VoltageDivider", "[network]")
+{
+  double voltage = 5.0;
+  const int num = 2;
+  double threshold = 1e-9;
+  double res[num] = {200, 400};
+  VoltageDivider div(voltage, res, num);
+  REQUIRE(div.get_source_voltage() == voltage);
+  REQUIRE(div.get_num_resistors() == num);
+  REQUIRE(div.get_num_components() == 3);
 
-//   // TODO
-// }
+  REQUIRE(div.get_loop_current() == (voltage / 600));
+  REQUIRE(div.get_node_voltage(0) == 0);
+  REQUIRE(div.get_node_voltage(1) == voltage);
+  REQUIRE(div.get_node_voltage(2) - (voltage * 4 / 6) <= threshold);
+  REQUIRE_THROWS_AS(div.get_node_voltage(3), std::logic_error);
+
+  REQUIRE(div.get_num_nodes() == 3);
+  REQUIRE(div.get_resistance(1) == 200);
+  REQUIRE(div.get_resistance(2) == 400);
+  double res2[num] = {200, -400};
+  REQUIRE_THROWS_AS(VoltageDivider(voltage, res2, num), std::invalid_argument);
+}
 
 // TEST_CASE("Network: Test CurrentDivider", "[network]")
 // {
