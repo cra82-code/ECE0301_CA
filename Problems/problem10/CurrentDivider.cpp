@@ -17,12 +17,10 @@ CurrentDivider::CurrentDivider(double current, double res[], int num_res) : Netw
         {
             Resistor *rs = new Resistor();
             set_component(i + 1, rs);
-            if (i < num_res - 1)
-            {
-                connect_component_terminal_b(i + 1, 1);
-                connect_component_terminal_a(i + 1, 0);
-                set_component_value(i + 1, res[i]);
-            }
+
+            connect_component_terminal_b(i + 1, 1);
+            connect_component_terminal_a(i + 1, 0);
+            set_component_value(i + 1, res[i]);
         }
         num_resistors = num_res;
         Update_Node_Voltage();
@@ -72,15 +70,14 @@ void CurrentDivider::set_resistance(int idx, double res)
 void CurrentDivider::Update_Node_Voltage()
 {
     set_node_voltage(0, 0);
-    double total_resistance = get_resistance(0);
-    if (get_num_resistors() > 1)
-    {
-        for (int i = 1; get_num_resistors(); i++)
-        {
-            total_resistance += (total_resistance * get_resistance(i)) / (total_resistance + get_resistance(i));
-        }
+    double total_resistance = 0;
 
-        double node1_voltage = get_source_current() * total_resistance;
-        set_node_voltage(1, node1_voltage);
+    for (int i = 1; i <= get_num_resistors(); i++)
+    {
+        total_resistance += 1 / get_component_value(i);
     }
+    total_resistance = 1 / total_resistance;
+
+    double node1_voltage = get_component_value(0) * total_resistance;
+    set_node_voltage(1, node1_voltage);
 }
