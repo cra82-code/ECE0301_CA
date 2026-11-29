@@ -13,23 +13,22 @@ double PracticalVsCircuit::get_source_voltage() const
 // Sets the resistor load
 void PracticalVsCircuit::set_load(double r_load)
 {
-    set_component_value(2, r_load);
+    set_resistance(1, r_load);
 }
 
 double PracticalVsCircuit::get_load_power() const
 {
     // Uses the load power equation and returns it
-    return pow(get_component_voltage(2), 2) / pow(get_component_value(2), 2);
+    return pow(get_component_voltage(2), 2) / get_resistance(1);
 }
 
 bool PracticalVsCircuit::maximum_power_transfer(double r_load)
 {
-    set_component_value(2, r_load);
+    set_load(r_load);
     double threshold = 1e-9;
-    double power_max = pow(VoltageDivider::get_source_voltage(), 2) / (4 * get_component_value(1));
-    double power_load = pow(VoltageDivider::get_source_voltage(), 2) / (4 * r_load);
+    double power_max = pow(VoltageDivider::get_source_voltage(), 2) / (4 * get_resistance(0));
     // will be true if R_load and R_source are the same resistance for it to be maximum power
-    if (abs(power_max - power_load) <= threshold)
+    if (power_max - get_load_power() <= threshold)
     {
         return true;
     }
