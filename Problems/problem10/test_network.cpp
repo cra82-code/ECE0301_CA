@@ -243,3 +243,47 @@ TEST_CASE("Network: Test CurrentDivider", "[network]")
   double res2[num] = {200, -400};
   REQUIRE_THROWS_AS(CurrentDivider(current, res2, num), std::invalid_argument);
 }
+TEST_CASE("Network: Test PracticalVsCircuit", "[network]")
+{
+  double r_load = 2000;
+  double r_source = 1000;
+  double source = 20;
+  double threshold = 1e-9;
+  PracticalVsCircuit pr(source, r_source, r_load);
+  REQUIRE(r_load == pr.get_component_value(2));
+  REQUIRE(2000 == pr.get_component_value(2));
+
+  pr.set_load(3000);
+  REQUIRE(pr.get_component_value(2) == 3000);
+
+  REQUIRE(pr.maximum_power_transfer(3000) == false);
+  REQUIRE(pr.maximum_power_transfer(1000));
+
+  // dyanmic vs static
+
+  VoltageDivider *pr2 = new PracticalVsCircuit(source, r_source, r_load);
+
+  REQUIRE(pr2->get_source_voltage() - source - pr2->get_resistor_voltage(0) <= threshold);
+  REQUIRE(pr2->VoltageDivider::get_source_voltage() - source <= threshold);
+
+  Network *pr3 = new PracticalVsCircuit(source, r_source, r_load);
+
+  REQUIRE(pr3->get_node_voltage(1) - source <= threshold);
+  REQUIRE(pr3->get_node_voltage(2) - pow(source, 2) / (4 * r_source));
+
+  delete pr3;
+  delete pr2;
+
+  // reference and pointer
+
+  Resistor obj;
+  obj.set_value(100);
+
+  Component &ref = obj;
+  Component *ptr = &obj;
+
+  REQUIRE_THROWS_AS(ref.set_value(-1), std::invalid_argument);
+  REQUIRE_THROWS_AS(ptr->set_value(-1), std::invalid_argument);
+
+  REQUIRE(obj.get_value() - 100 <= threshold);
+}

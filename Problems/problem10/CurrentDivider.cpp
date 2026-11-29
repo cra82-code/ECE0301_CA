@@ -1,5 +1,5 @@
 #include "CurrentDivider.hpp"
-
+// Network only defined with 2 because there can only ever be two nodes and resistor + 1 current source amount of components
 CurrentDivider::CurrentDivider(double current, double res[], int num_res) : Network(2, num_res + 1)
 {
     if (num_res < 1)
@@ -8,6 +8,7 @@ CurrentDivider::CurrentDivider(double current, double res[], int num_res) : Netw
     }
     else
     {
+        // creates and defines the connections for the current source
         CurrentSource *cs = new CurrentSource();
         set_component(0, cs);
         set_component_value(0, current);
@@ -15,9 +16,10 @@ CurrentDivider::CurrentDivider(double current, double res[], int num_res) : Netw
         connect_component_terminal_a(0, 0);
         for (int i = 0; i < num_res; i++)
         {
+            // creates as many dynamically allocated resistor objects the program needs
             Resistor *rs = new Resistor();
             set_component(i + 1, rs);
-
+            // b and a terminals are always 1 and 0
             connect_component_terminal_b(i + 1, 1);
             connect_component_terminal_a(i + 1, 0);
             set_component_value(i + 1, res[i]);
@@ -34,6 +36,7 @@ int CurrentDivider::get_num_resistors() const
 
 double CurrentDivider::get_source_current() const
 {
+
     return get_component_current(0);
 }
 
@@ -84,10 +87,11 @@ void CurrentDivider::Update_Node_Voltage()
 
     for (int i = 0; i < get_num_resistors(); i++)
     {
+        // Uses the 1/Resistance = 1/R1 + 1/R2 ... equation
         total_resistance += 1 / get_resistance(i);
     }
     total_resistance = 1 / total_resistance;
-
+    // Uses ohms law,  V= I*R_total
     double node1_voltage = get_component_value(0) * total_resistance;
     set_node_voltage(1, node1_voltage);
 }
