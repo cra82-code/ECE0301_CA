@@ -37,6 +37,16 @@ double CurrentDivider::get_source_current() const
     return get_component_current(0);
 }
 
+double CurrentDivider::get_resistance(int idx) const
+{
+    if (idx < 0 || idx >= get_num_resistors())
+    {
+        throw std::out_of_range("index out of range");
+    }
+
+    return get_component_value(idx + 1);
+}
+
 double CurrentDivider::get_resistor_voltage() const
 {
     return get_component_voltage(1);
@@ -72,9 +82,9 @@ void CurrentDivider::Update_Node_Voltage()
     set_node_voltage(0, 0);
     double total_resistance = 0;
 
-    for (int i = 1; i <= get_num_resistors(); i++)
+    for (int i = 0; i < get_num_resistors(); i++)
     {
-        total_resistance += 1 / get_component_value(i);
+        total_resistance += 1 / get_resistance(i);
     }
     total_resistance = 1 / total_resistance;
 

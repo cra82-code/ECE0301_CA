@@ -227,5 +227,19 @@ TEST_CASE("Network: Test CurrentDivider", "[network]")
   double current = 0.006;
   const int num = 2;
   double res[num] = {15000, 75000};
+  double threshold = 1e-9;
   CurrentDivider div(current, res, num);
+
+  REQUIRE(div.get_source_current() == current);
+  REQUIRE(div.get_num_resistors() == num);
+  REQUIRE(div.get_num_components() == 3);
+
+  REQUIRE(div.get_node_voltage(0) == 0);
+  REQUIRE(div.get_node_voltage(1) - 75 <= threshold);
+  REQUIRE_THROWS_AS(div.get_node_voltage(2), std::logic_error);
+  REQUIRE(div.get_num_nodes() == 2);
+  REQUIRE(div.get_resistance(0) == 15000);
+  REQUIRE(div.get_resistance(1) == 75000);
+  double res2[num] = {200, -400};
+  REQUIRE_THROWS_AS(CurrentDivider(current, res2, num), std::invalid_argument);
 }
