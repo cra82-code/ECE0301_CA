@@ -222,12 +222,10 @@ TEST_CASE("Network: Test VoltageDivider", "[network]")
   REQUIRE_THROWS_AS(VoltageDivider(voltage, res2, num), std::invalid_argument);
 }
 
-// TEST_CASE("Network: Test CurrentDivider", "[network]")
-// {
-//   double current = 0.006;
-//   const int num = 2;
-//   double res[num] = {15000, 75000};
-//   CurrentDivider div(current, res, num);
-
-//   // TODO
-// }
+TEST_CASE("Network: Test CurrentDivider", "[network]")
+{
+  double current = 0.006;
+  const int num = 2;
+  double res[num] = {15000, 75000};
+  CurrentDivider div(current, res, num);
+}
