@@ -39,16 +39,20 @@ Direction Acorn::next_action()
     switch (State)
     {
     case LEFT:
-        return UP;
+        State = UP;
+        return State;
         break;
     case UP:
-        return RIGHT;
+        State = RIGHT;
+        return State;
         break;
     case RIGHT:
-        return DOWN;
+        State = DOWN;
+        return State;
         break;
     case DOWN:
-        return LEFT;
+        State = LEFT;
+        return State;
         break;
     default:
         break;
