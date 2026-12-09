@@ -286,4 +286,6 @@ TEST_CASE("Network: Test PracticalVsCircuit", "[network]")
   REQUIRE_THROWS_AS(ptr->set_value(-1), std::invalid_argument);
 
   REQUIRE(obj.get_value() - 100 <= threshold);
+
+  
 }
