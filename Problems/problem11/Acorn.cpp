@@ -26,7 +26,7 @@ int Acorn::get_energy() const
 
 void Acorn::energize(int e)
 {
-    Energy = PHOTO_ENERGY + e;
+    Energy += PHOTO_ENERGY + e;
 }
 
 Direction Acorn::action() const
