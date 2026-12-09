@@ -7,7 +7,7 @@ const int Grid<T>::DEFAULT_SIZE = 15;
 template <typename T>
 Grid<T>::Grid() : size(DEFAULT_SIZE)
 {
-  data = new int *[size * size];
+  data = new T *[size * size];
   // Start with every cell empty.
   for (int i = 0; i < size * size; i++)
   {
@@ -22,7 +22,7 @@ Grid<T>::Grid(int start_size)
     throw std::invalid_argument("Invalid grid size");
   }
   size = start_size;
-  data = new int *[size * size];
+  data = new T *[size * size];
   // Start with every cell empty.
   for (int i = 0; i < size * size; i++)
   {
@@ -102,7 +102,7 @@ void Grid<T>::resize(int new_size)
   clear();
 
   // Allocate the new array of pointers, then swap it in.
-  int **new_grid = new int *[new_size * new_size];
+  T **new_grid = new T *[new_size * new_size];
   for (int i = 0; i < new_size * new_size; i++)
   {
     new_grid[i] = nullptr;
