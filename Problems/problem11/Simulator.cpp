@@ -60,6 +60,40 @@ void Simulator::update_acorn(Location loc)
 void Simulator::update_squirrel(Location loc)
 {
   // TODO
+  Agent *psqul;
+  psqul = simgrid.get_cell(loc);
+  if (psqul->can_act() == false)
+  {
+    remove(loc);
+  }
+  else
+  {
+    int i = 0;
+    while (simgrid.get_cell(loc_from_direction(loc, psqul->action())) != nullptr)
+    {
+      if (simgrid.get_cell(loc_from_direction(loc, psqul->action())) == new Acorn())
+      {
+        int ergy = 0;
+        Agent *ptr_acrn = simgrid.get_cell(loc_from_direction(loc, psqul->action()));
+        psqul->energize(ptr_acrn->get_energy());
+        remove(loc_from_direction(loc, psqul->action()));
+        simgrid.move(loc, loc_from_direction(loc, psqul->action()));
+        psqul->act();
+        break;
+      }
+      else
+      {
+        psqul->next_action();
+        if (i == 1)
+        {
+          break;
+        }
+        i++;
+      }
+    }
+    simgrid.move(loc, loc_from_direction(loc, psqul->action()));
+    psqul->act();
+  }
 }
 
 void Simulator::update_fox(Location loc)
