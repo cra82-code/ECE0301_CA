@@ -17,6 +17,8 @@ class Squirrel : public Agent
 {
 private:
   // TODO: your private members
+  int Energy;
+  Direction State = UP;
 
 public:
   static const int MOVES;
