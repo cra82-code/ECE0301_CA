@@ -34,6 +34,27 @@ Location Simulator::loc_from_direction(Location loc, Direction dir)
 void Simulator::update_acorn(Location loc)
 {
   // TODO
+  Agent *pacorn;
+  pacorn = simgrid.get_cell(loc);
+  if (pacorn->can_act() == false)
+  {
+    pacorn->energize(0);
+  }
+  else
+  {
+    int i = 0;
+    while (simgrid.get_cell(loc_from_direction(loc, pacorn->action())) != nullptr)
+    {
+      pacorn->next_action();
+      if (i == 2)
+      {
+        break;
+      }
+      i++;
+    }
+    simgrid.set_cell(loc_from_direction(loc, pacorn->action()), new Acorn());
+    pacorn->act();
+  }
 }
 
 void Simulator::update_squirrel(Location loc)
@@ -64,18 +85,61 @@ int Simulator::size() const
 AgentType Simulator::get_type(Location loc) const
 {
   // TODO
-  return NONE;
+  Agent *ptr;
+  ptr = simgrid.get_cell(loc);
+  if (ptr == nullptr)
+  {
+    return NONE;
+  }
+  else
+  {
+    return ptr->get_type();
+  }
 }
 
 bool Simulator::set(Location loc, AgentType atype)
 {
   // TODO
-  return false;
+  Agent *ptr;
+  if (simgrid.get_cell(loc) != nullptr)
+  {
+    return false;
+  }
+  else
+  {
+    switch (atype)
+    {
+    case ACORN:
+      ptr = new Acorn();
+      break;
+    case SQUL:
+      ptr = new Squirrel();
+      break;
+    case FOX:
+      ptr = new Fox();
+      break;
+    default:
+      return false;
+    }
+  }
+  simgrid.set_cell(loc, ptr);
+  return true;
 }
 
 bool Simulator::done() const
 {
-  // TODO
+  int s = simgrid.get_size();
+  for (int i = 0; i < s; i++)
+  {
+    for (int c = 0; c < s; c++)
+    {
+      Agent *ptr = simgrid.get_cell(Location{i, c});
+      if (ptr != nullptr && ptr->get_type() != ACORN)
+      {
+        return false;
+      }
+    }
+  }
   return true;
 }
 
