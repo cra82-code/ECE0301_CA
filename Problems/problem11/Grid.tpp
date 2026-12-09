@@ -72,7 +72,7 @@ bool Grid<T>::move(Location from, Location to)
   {
     return false;
   }
-  int *val = get_cell(from);
+  T *val = get_cell(from);
   int from_index = from.row * size + from.col;
   int to_index = to.row * size + to.col;
   // Move the pointer; the element itself is not copied.
