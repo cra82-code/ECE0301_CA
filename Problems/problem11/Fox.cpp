@@ -6,50 +6,86 @@ const int Fox::MOVE_ENERGY = 7;
 Fox::Fox()
 {
   // TODO
+  Energy = 7 * MOVE_ENERGY;
 }
 
 Fox::Fox(int e)
 {
   // TODO
+  Energy = e;
 }
 
 AgentType Fox::get_type() const
 {
   // TODO
-  return NONE;
+  return FOX;
 }
 
 int Fox::get_energy() const
 {
   // TODO
-  return 0;
+  return Energy;
 }
 
 void Fox::energize(int e)
 {
   // TODO
+  Energy += e;
 }
 
 Direction Fox::action() const
 {
   // TODO
-  return RIGHT;
+  return State;
 }
 
 Direction Fox::next_action()
 {
   // TODO
-  return RIGHT;
+  if (State == UP && State_Count == 2)
+  {
+    State_Count = 0;
+    return State = LEFT;
+  }
+  else if (State == UP)
+  {
+    State_Count++;
+    return State = UP;
+  }
+  else if (State == LEFT)
+  {
+    return State = UP;
+  }
 }
 
 bool Fox::can_act() const
 {
   // TODO
-  return false;
+  if (Energy > 0)
+  {
+    return true;
+  }
+  else
+  {
+    return false;
+  }
 }
 
 bool Fox::act()
 {
   // TODO
+  if (Energy > 0)
+  {
+    if (Energy >= 7)
+    {
+      Energy -= MOVE_ENERGY;
+    }
+    else
+    {
+      Energy = 0;
+    }
+    State = next_action();
+    return true;
+  }
   return false;
 }

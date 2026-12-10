@@ -39,22 +39,20 @@ void Simulator::update_acorn(Location loc)
   if (pacorn->can_act() == false)
   {
     pacorn->energize(0);
+    return;
   }
   else
-  {
-    int i = 0;
-    while (simgrid.get_cell(loc_from_direction(loc, pacorn->action())) != nullptr)
+    for (int i = 0; i < Acorn::MOVES; i++)
     {
-      pacorn->next_action();
-      if (i == 2)
+      Location target = loc_from_direction(loc, pacorn->action());
+      if (in_bounds(target) && simgrid.get_cell(target) == nullptr)
       {
-        break;
+        simgrid.set_cell(target, new Acorn());
+        pacorn->act();
+        return;
       }
-      i++;
+      pacorn->next_action();
     }
-    simgrid.set_cell(loc_from_direction(loc, pacorn->action()), new Acorn());
-    pacorn->act();
-  }
 }
 
 void Simulator::update_squirrel(Location loc)
@@ -65,33 +63,45 @@ void Simulator::update_squirrel(Location loc)
   if (psqul->can_act() == false)
   {
     remove(loc);
+    return;
   }
   else
   {
-    int i = 0;
-    while (simgrid.get_cell(loc_from_direction(loc, psqul->action())) != nullptr)
+
+    for (int i = 0; i < Squirrel::MOVES; i++)
     {
-      if (simgrid.get_cell(loc_from_direction(loc, psqul->action())) == new Acorn())
+      Location check = loc_from_direction(loc, psqul->action());
+      if (in_bounds(check))
       {
-        int ergy = 0;
-        Agent *ptr_acrn = simgrid.get_cell(loc_from_direction(loc, psqul->action()));
-        psqul->energize(ptr_acrn->get_energy());
-        remove(loc_from_direction(loc, psqul->action()));
-        simgrid.move(loc, loc_from_direction(loc, psqul->action()));
-        psqul->act();
-        break;
+        if (simgrid.get_cell(loc_from_direction(loc, psqul->action())) != nullptr)
+        {
+
+          Agent *acrn_ptr = simgrid.get_cell(loc_from_direction(loc, psqul->action()));
+          if (acrn_ptr->get_type() == ACORN)
+          {
+            psqul->energize(acrn_ptr->get_energy());
+            remove(check);
+            simgrid.move(loc, check);
+            psqul->act();
+            return;
+          }
+          else
+          {
+            psqul->next_action();
+          }
+        }
+        else
+        {
+          simgrid.move(loc, check);
+          psqul->act();
+          return;
+        }
       }
       else
       {
         psqul->next_action();
-        if (i == 1)
-        {
-          break;
-        }
-        i++;
       }
     }
-    simgrid.move(loc, loc_from_direction(loc, psqul->action()));
     psqul->act();
   }
 }
@@ -99,6 +109,53 @@ void Simulator::update_squirrel(Location loc)
 void Simulator::update_fox(Location loc)
 {
   // TODO
+  Agent *pfox;
+  pfox = simgrid.get_cell(loc);
+  if (pfox->can_act() == false)
+  {
+    remove(loc);
+    return;
+  }
+  else
+  {
+
+    for (int i = 0; i < Fox::MOVES; i++)
+    {
+      Location check = loc_from_direction(loc, pfox->action());
+      if (in_bounds(check))
+      {
+        if (simgrid.get_cell(loc_from_direction(loc, pfox->action())) != nullptr)
+        {
+
+          Agent *squl_ptr = simgrid.get_cell(check);
+          if (squl_ptr->get_type() == SQUL)
+          {
+
+            pfox->energize(squl_ptr->get_energy());
+            remove(check);
+            simgrid.move(loc, check);
+            pfox->act();
+            return;
+          }
+          else
+          {
+            pfox->next_action();
+          }
+        }
+        else
+        {
+          simgrid.move(loc, loc_from_direction(loc, pfox->action()));
+          pfox->act();
+          return;
+        }
+      }
+      else
+      {
+        pfox->next_action();
+      }
+    }
+    pfox->act();
+  }
 }
 
 // Public methods.
@@ -467,4 +524,10 @@ bool Simulator::export_trace(std::ostream &out, int steps)
   }
 
   return true;
+}
+
+bool Simulator::in_bounds(Location loc) const
+{
+
+  return loc.row >= 0 && loc.row < size() && loc.col >= 0 && loc.col < size();
 }
