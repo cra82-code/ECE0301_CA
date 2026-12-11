@@ -33,33 +33,45 @@ Location Simulator::loc_from_direction(Location loc, Direction dir)
 
 void Simulator::update_acorn(Location loc)
 {
-  // TODO
+  // Call Agent* for Acorn
   Agent *pacorn;
+  // Returns an Agent* that points to an Acorn AgentType
   pacorn = simgrid.get_cell(loc);
+  // If the acorn can't grow then let it gain an additional 5 energy.
   if (pacorn->can_act() == false)
   {
     pacorn->energize(0);
     return;
   }
   else
+    // for loop that loops through all of Acorns four Moves
+    // This also means that acorn has enough energy to grow
     for (int i = 0; i < Acorn::MOVES; i++)
     {
+      // Gets acorns target location to grow
       Location target = loc_from_direction(loc, pacorn->action());
+      // Checks if the location is still in bounds in the grid and is nullptr (means there's nothing on that block)
       if (in_bounds(target) && simgrid.get_cell(target) == nullptr)
       {
+        // If it's inbounds and there's nothing there AND acorn has enough energy to grow
+        // Then that cell or "block" on the grid will make a new acorn
         simgrid.set_cell(target, new Acorn());
+        // pacorn->act() spends the energy required to grow and changes acorn's state
         pacorn->act();
         return;
       }
+      // If not inbounds and nullptr, then acorn will just look towards its next direction/move
       pacorn->next_action();
     }
 }
 
 void Simulator::update_squirrel(Location loc)
 {
-  // TODO
+  // Create squirrel ptr
   Agent *psqul;
+  // Returns the address for the squirrel ptr to point to.
   psqul = simgrid.get_cell(loc);
+  // if the squirrel doesn't have enough energy, it will "die" and get removed from the grid
   if (psqul->can_act() == false)
   {
     remove(loc);
@@ -67,93 +79,123 @@ void Simulator::update_squirrel(Location loc)
   }
   else
   {
-
+    // In the else which means squirrel has enough energy
+    // Loops through the 2 Squirrel Moves
     for (int i = 0; i < Squirrel::MOVES; i++)
     {
+      // Gets the location for squirrel's action
       Location check = loc_from_direction(loc, psqul->action());
+      // Checks if it's inbounds in the grid or else it won't do anything
       if (in_bounds(check))
       {
+        // If it's inbounds and the cell its trying to move next isn't empty then if statement will be true
         if (simgrid.get_cell(loc_from_direction(loc, psqul->action())) != nullptr)
         {
-
+          // This ptr will see what kind of Ptr is stored at the location it's trying to move next
           Agent *acrn_ptr = simgrid.get_cell(loc_from_direction(loc, psqul->action()));
+          // if the type is ACORN then the next few lines will run
           if (acrn_ptr->get_type() == ACORN)
           {
+            // Squirrel will take energy from the acorn
             psqul->energize(acrn_ptr->get_energy());
+            // Remove the acorn from the grid
             remove(check);
+            // Moves squirrel
             simgrid.move(loc, check);
+            // spends squirrels energy an changes it to the next state
             psqul->act();
             return;
           }
           else
           {
+            // If it's not an ACORN, then the squirrel is blocked by something it can't consume so it will
+            // look towards another direction
             psqul->next_action();
           }
         }
         else
         {
+          // if it's nullptr, then squirrel will move to that spot
           simgrid.move(loc, check);
+          // spend its energy
           psqul->act();
           return;
         }
       }
       else
       {
+        // Not in bounds, will look towards another another direction
         psqul->next_action();
       }
     }
+    // doesn't move at all but will still spend energy for being still.
     psqul->act();
   }
 }
 
 void Simulator::update_fox(Location loc)
 {
-  // TODO
+  // Creates fox ptr
   Agent *pfox;
+  // pfox gets the address of the fox agent
   pfox = simgrid.get_cell(loc);
+  // checks whether the fox has enough energy
   if (pfox->can_act() == false)
   {
+    // removes it if it's out of energy
     remove(loc);
     return;
   }
   else
   {
-
+    // if it has enough energy the for loop runs for all its moves
     for (int i = 0; i < Fox::MOVES; i++)
     {
+      // Checks the location of the fox's action
       Location check = loc_from_direction(loc, pfox->action());
+      // Checks if it's inbounds
       if (in_bounds(check))
       {
+        // checks to see if there's something there
         if (simgrid.get_cell(loc_from_direction(loc, pfox->action())) != nullptr)
         {
-
+          // if there is, then squl_ptr will get the ptr of whatever is there.
           Agent *squl_ptr = simgrid.get_cell(check);
+          // Then it will check its type and see if it's a SQUL
           if (squl_ptr->get_type() == SQUL)
           {
-
+            // if its a squirrel the fox will get the energy of the squirrel and "kill" it
             pfox->energize(squl_ptr->get_energy());
+            // removes the dead squirrel
             remove(check);
+            // fox moves to the new location
             simgrid.move(loc, check);
+            // spends the foxes energy for moving
             pfox->act();
             return;
           }
           else
           {
+            // if it's not a squirrel, it's blocked so it checks another location
             pfox->next_action();
           }
         }
         else
         {
+          // this means it's a nullptr so the fox will move to the empty cell
           simgrid.move(loc, loc_from_direction(loc, pfox->action()));
+          // spends energy for moving
           pfox->act();
           return;
         }
       }
       else
       {
+        // this means it's not inbounds so the fox will check another direction
         pfox->next_action();
       }
     }
+    // doesn't move at all but will still spend energy for being still.
     pfox->act();
   }
 }

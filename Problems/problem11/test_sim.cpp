@@ -440,3 +440,43 @@ TEST_CASE("Simulator: the whole park", "[simulator]")
 }
 
 // TODO: Your test cases here (Section 5 of the problem statement)
+
+TEST_CASE("Simulator: Test Grid bounds", "[simulator]")
+{
+  Grid<int> g;
+  REQUIRE_THROWS_AS(g.get_cell(Location{-1, 0}), std::out_of_range);
+  REQUIRE_THROWS_AS(g.get_cell(Location{0, -1}), std::out_of_range);
+  REQUIRE_THROWS_AS(Grid<int>(-1), std::invalid_argument);
+}
+
+TEST_CASE("Simulator: Test Acorn growth", "[simulator]")
+{
+  Acorn a(Acorn::GROW_ENERGY - 1);
+  REQUIRE_FALSE(a.can_act());
+  a.energize(0);
+  REQUIRE(a.can_act());
+  REQUIRE(a.act());
+  REQUIRE(a.get_energy() == Acorn::PHOTO_ENERGY - 1);
+}
+
+TEST_CASE("Simulator: Squirrel eats acorn", "[simulator]")
+{
+  Simulator si(3);
+  REQUIRE(si.set(Location{1, 2}, ACORN));
+  REQUIRE(si.energize(Location{1, 2}, Acorn::PHOTO_ENERGY));
+  REQUIRE(si.set(Location{2, 2}, SQUL));
+  si.update();
+  REQUIRE(si.get_type(Location{1, 2}) == SQUL);
+  REQUIRE(si.get_type(Location{2, 2}) == NONE);
+}
+
+TEST_CASE("Simulator: blocked acorn grows down", "[simulator]")
+{
+  Simulator si(3);
+  REQUIRE(si.set(Location{0, 2}, ACORN));
+  REQUIRE(si.energize(Location{0, 2}, Acorn::GROW_ENERGY - 2 * Acorn::PHOTO_ENERGY));
+  REQUIRE(si.set(Location{0, 1}, ACORN));
+  si.update();
+  REQUIRE(si.get_type(Location{1, 2}) == ACORN);
+  REQUIRE(si.get_type(Location{1, 1}) == NONE);
+}

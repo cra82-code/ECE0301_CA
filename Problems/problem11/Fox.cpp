@@ -41,7 +41,9 @@ Direction Fox::action() const
 
 Direction Fox::next_action()
 {
-  // TODO
+  // Returns the Next state
+  // Fox state Depends on how many times it has currently gone UP
+  // If its gone UP 3 times, then on the fourth time it will go left
   if (State == UP && State_Count == 2)
   {
     State_Count = 0;

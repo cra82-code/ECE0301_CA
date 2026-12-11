@@ -5,37 +5,37 @@ const int Acorn::GROW_ENERGY = 20;
 const int Acorn::MOVES = 4;
 
 Acorn::Acorn()
-{
+{ // Defualt Energy is PHOTO_ENERGY
     Energy = PHOTO_ENERGY;
 }
 
 Acorn::Acorn(int e)
-{
+{ // Initalizes Energy with e
     Energy = e;
 }
 
 AgentType Acorn::get_type() const
-{
+{ // Returns the AgentType
     return ACORN;
 }
 
 int Acorn::get_energy() const
-{
+{ // Returns Energy
     return Energy;
 }
 
 void Acorn::energize(int e)
-{
+{ // Adds Energy to the acorn with e and also PHOTO_ENRGY (Every tick)
     Energy += PHOTO_ENERGY + e;
 }
 
 Direction Acorn::action() const
-{
+{ // Returns the Direction Acorn is currently on
     return State;
 }
 
 Direction Acorn::next_action()
-{
+{ // Returns Acorns next Direction
     switch (State)
     {
     case LEFT:
@@ -60,7 +60,8 @@ Direction Acorn::next_action()
 }
 
 bool Acorn::can_act() const
-{
+{ // If It's Energy is equivalent or greater than the Energy required to grow,
+    // Then it will return true
     if (Energy >= GROW_ENERGY)
     {
         return true;
@@ -72,7 +73,7 @@ bool Acorn::can_act() const
 }
 
 bool Acorn::act()
-{
+{ // This performs the action of the previous funtion
     if (Energy >= GROW_ENERGY)
     {
         Energy -= GROW_ENERGY;
